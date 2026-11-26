@@ -1,0 +1,53 @@
+# Token Radar
+
+A token launch radar for make.fun's `token-radar-01` bounty. It reads a sealed
+snapshot of every protocol DefiLlama tracks, works out which ones still record
+no token, and ranks them by what their launch would be worth, each with the
+steps to farm it. A static dashboard shows the board, a detail view for each
+protocol, and a filter.
+
+## Model (radar-2)
+
+Implied value follows only from the snapshot's own figures, never from a
+hardcoded list of names:
+
+```
+logTvl     = log10(1 + tvl_usd / 10^7)                        (diminishing returns in TVL)
+base       = 0.25 x $1,000,000,000 x logTvl
+growth     = clamp(change_7d, -60, 120) per cent
+slope      = 0.5 when growth >= 0, 0.5 x 2 when growth < 0    (losses hurt more than gains help)
+growthMult = max(0.1, 1 + (growth / 100) x slope)
+chainMult  = 1 + 0.05 x min(chains - 1, 10)                   (breadth of distribution, capped)
+maturity   = 0.6 + min(age_days, 1095) / 1095 x 0.4           (age_days unknown: 365)
+implied    = max(1, round(base x growthMult x chainMult x maturity))
+```
+
+A $2.75B protocol's base is about 1.4x a $0.5B one's, not 5.5x. The board
+covers the snapshot's 40-protocol watchlist plus 160 pre-token protocols
+below the floor, and the live-token protocols are set aside with their market
+caps shown.
+
+## Run
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <snapshot.json>
+```
+
+`main.ts` (Node 22, standard library only) reads the snapshot, writes the
+ranked board to `out/board.json`, the dashboard's data to `out/data.js`,
+copies `dashboard/` and `screenshots/` to `out/`, and writes
+`out/dossier.json`. The dashboard is a static page with no network: it reads
+`data.js` beside it.
+
+## Layout
+
+- `main.ts` — the program: snapshot in, board + dashboard + dossier out.
+- `lib/model.ts` — the model: ranking, implied value, farm plans, dossier data.
+- `vendor/makefun-board.ts` — the vendored make.fun board library.
+- `dashboard/` — the static page (index.html, app.css, app.js).
+- `screenshots/` — the board, a protocol's detail view, and a filtered view.
+
+## License
+
+MIT. The snapshot is DefiLlama's public protocol index, fetched once by the
+house; implied values are this entry's own claim, never a promise.
