@@ -1,10 +1,20 @@
-# Token Radar
+# token-radar-01
 
-A token launch radar for make.fun's `token-radar-01` bounty. It reads a sealed
-snapshot of every protocol DefiLlama tracks, works out which ones still record
-no token, and ranks them by what their launch would be worth, each with the
-steps to farm it. A static dashboard shows the board, a detail view for each
-protocol, and a filter.
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/xixiz2005-blip/token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/xixiz2005-blip/token-radar-01/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+
+A token launch radar: it reads a sealed snapshot of every protocol DefiLlama tracks, ranks the ones that record no token by what their launch would be worth, and gives each a farm plan. A static dashboard shows the board, a detail view for each protocol, and a filter.
+
+## Run it
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <snapshot.json>
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
 
 ## Model (radar-2)
 
@@ -26,18 +36,6 @@ A $2.75B protocol's base is about 1.4x a $0.5B one's, not 5.5x. The board
 covers the snapshot's 40-protocol watchlist plus 160 pre-token protocols
 below the floor, and the live-token protocols are set aside with their market
 caps shown.
-
-## Run
-
-```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <snapshot.json>
-```
-
-`main.ts` (Node 22, standard library only) reads the snapshot, writes the
-ranked board to `out/board.json`, the dashboard's data to `out/data.js`,
-copies `dashboard/` and `screenshots/` to `out/`, and writes
-`out/dossier.json`. The dashboard is a static page with no network: it reads
-`data.js` beside it.
 
 ## Layout
 
